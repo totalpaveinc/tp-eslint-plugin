@@ -1,13 +1,12 @@
+import recommended from './dist/configs/recommended.js';
 
-let recommended = require('./dist/configs/recommended').default;
-
-module.exports = [
+export default [
     ...recommended,
     {
         languageOptions: {
             parserOptions: {
                 project: "./tsconfig.json",
-                tsconfigRootDir: __dirname
+                tsconfigRootDir: import.meta.dirname
             }
         }
     }

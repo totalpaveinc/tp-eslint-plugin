@@ -6,8 +6,9 @@
       "declaration": false,
       "declarationMap": false,
       "esModuleInterop": true,
-      "module": "node16",
+      "module": "node20",
       "moduleResolution": "node16",
+      "rootDir": "./src",
       "noImplicitReturns": true,
       "noUnusedLocals": true,
       "noUnusedParameters": true,
@@ -16,6 +17,7 @@
       "strict": true,
       "target": "es2017",
       "lib": ["es2017"],
+      "types": ["node"],
       "outDir": "./dist",
       "resolveJsonModule": true
     },

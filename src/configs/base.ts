@@ -1,13 +1,15 @@
 
 import globals from 'globals';
-import react from 'eslint-plugin-react';
+import eslintReact from '@eslint-react/eslint-plugin';
 import promise from 'eslint-plugin-promise';
-import totalpave from '../plugin';
+import totalpave from '../plugin.js';
 
 export default [
+    // Registers the `@eslint-react` plugin, the `react-x` settings (React version auto-detection)
+    // and the recommended React rule set. Rule overrides follow in the config below.
+    eslintReact.configs.recommended,
     {
         plugins: {
-            react,
             totalpave,
             promise
         },
@@ -19,11 +21,11 @@ export default [
             globals: {
                 ...globals.browser,
                 ...globals.node,
-                ...globals.jasmine, // TODO: deprecate
                 ...globals.jest,
                 GeoJSON: 'readonly'
             }
         },
+        files: ['**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}'],
         rules: {
             "no-console": ["warn", {
                 allow: ["info", "warn", "error"]
@@ -40,7 +42,7 @@ export default [
             "no-extra-boolean-cast": "off",
             "no-fallthrough": "off",
             "indent": [
-                "error", 
+                "error",
                 4,
                 {
                     "SwitchCase": 1,
@@ -53,7 +55,6 @@ export default [
             "no-var": "error",
             "no-explicit-any": "off",
             "no-empty-function": "off",
-            "react/display-name": "off",
             "eqeqeq": "error",
             "keyword-spacing": ["error", {
                 "before": true,
@@ -105,15 +106,64 @@ export default [
             // Enforces promises to be caught if not returned.
             "promise/catch-or-return": "warn",  // TODO: Switch to "error"
             
-            "react/no-deprecated": "warn",
+            // React Rules
+            // See https://eslint-react.xyz/docs/rules
+
+            // Replacements for eslint-plugin-react's `react/no-deprecated`, which was a warning.
+            // These are errors in the @eslint-react recommended preset, kept as warnings here.
+            "@eslint-react/no-component-will-mount": "warn",
+            "@eslint-react/no-component-will-receive-props": "warn",
+            "@eslint-react/no-component-will-update": "warn",
+            "@eslint-react/dom-no-find-dom-node": "warn",
+            "@eslint-react/dom-no-render": "warn",
+            "@eslint-react/dom-no-hydrate": "warn",
+            // Deprecated APIs that `react/no-deprecated` flagged but @eslint-react has no rule for.
+            "no-restricted-imports": ["warn", {
+                "paths": [
+                    {
+                        "name": "react-dom",
+                        "importNames": ["unmountComponentAtNode"],
+                        "message": "unmountComponentAtNode is deprecated since React 18 and removed in React 19. Use root.unmount() instead."
+                    },
+                    {
+                        "name": "react-dom/server",
+                        "importNames": ["renderToNodeStream"],
+                        "message": "renderToNodeStream is deprecated since React 18 and removed in React 19. Use renderToPipeableStream instead."
+                    }
+                ]
+            }],
+            "no-restricted-properties": ["warn",
+                {
+                    "object": "ReactDOM",
+                    "property": "unmountComponentAtNode",
+                    "message": "unmountComponentAtNode is deprecated since React 18 and removed in React 19. Use root.unmount() instead."
+                },
+                {
+                    "object": "ReactDOMServer",
+                    "property": "renderToNodeStream",
+                    "message": "renderToNodeStream is deprecated since React 18 and removed in React 19. Use renderToPipeableStream instead."
+                }
+            ],
+
+            // Adjustments to the recommended preset, tuned against existing TotalPave React codebases.
+
+            // Flags `<Stylesheet>.use()` (style-loader lazy styles) as a hook call, which is a false positive.
+            // The rule has no option to exclude it, so it's a warning to keep real hook misuse visible without failing builds.
+            "@eslint-react/rules-of-hooks": "warn",
+            // Correctness issue (stale state with batched updates), but it's widespread in existing class components.
+            "@eslint-react/no-access-state-in-setstate": "warn", // TODO: Switch to "error"
+            // Class component members are routinely used through refs or by subclasses, which the rule can't see.
+            "@eslint-react/no-unused-class-component-members": "off",
+            // `$` before an expression is often an intended currency sign, e.g. `${cost} USD`.
+            "@eslint-react/jsx-no-leaked-dollar": "off",
+
+            // Not in the recommended preset. Opening links with target="_blank" without rel="noreferrer"
+            // exposes window.opener to the linked page (reverse tabnabbing).
+            "@eslint-react/dom-no-unsafe-target-blank": "warn",
+
 
             "totalpave/no-date": "error",
             "totalpave/no-js-imports": "warn"
-        },
-        settings: {
-            react: {
-                version: "detect"
-            }
         }
     },
     {
@@ -185,8 +235,8 @@ export default [
                     "format": ["PascalCase"],
                     "prefix": ["I"],
                     "filter": {
-                    "regex": "^Window$", // Allow Window interface to be used, which is needed to extend the Window object.
-                    "match": false
+                        "regex": "^Window$", // Allow Window interface to be used, which is needed to extend the Window object.
+                        "match": false
                     }
                 },
                 {
@@ -194,7 +244,7 @@ export default [
                     "modifiers": ["const"],
                     "format": ["UPPER_CASE"]
                 }
-            ],
+            ]
         }
     }
 ];
