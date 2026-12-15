@@ -27,6 +27,7 @@ export default [
         },
         files: ['**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}'],
         rules: {
+            "no-useless-assignment": "off", // Produces too many false positives
             "no-console": ["warn", {
                 allow: ["info", "warn", "error"]
             }],
