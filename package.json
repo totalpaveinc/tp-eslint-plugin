@@ -1,6 +1,6 @@
 {
   "name": "@totalpave/eslint-plugin",
-  "version": "8.0.0",
+  "version": "8.0.1",
   "description": "Common test tools for TotalPave",
   "type": "module",
   "main": "dist/configs/recommended.js",
